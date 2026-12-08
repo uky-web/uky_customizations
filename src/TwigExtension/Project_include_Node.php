@@ -2,24 +2,27 @@
 
 namespace Drupal\ukd8_customizations\TwigExtension;
 
+use Twig\Attribute\YieldReady;
 use Twig\Compiler;
 use Twig\Node\IncludeNode;
 
+#[YieldReady]
 class Project_include_Node extends IncludeNode {
-
 
     public function compile(Compiler $compiler): void
     {
         $compiler->addDebugInfo($this);
 
-        //Specific to uky_customizations, get name for comments
+        // Specific to uky_customizations, get name for comments.
         $expr = $this->getNode('expr');
         $name = null;
+
         if ($expr->hasAttribute('value')) {
             $name = $expr->getAttribute('value');
         }
+
         if ($name) {
-            $compiler->write("echo '<!-- TWIG INCLUDE : " . $name . "\" -->';\n");
+            $compiler->write("yield '<!-- TWIG INCLUDE : " . $name . "\" -->';\n");
         }
 
         if ($this->getAttribute('ignore_missing')) {
@@ -29,8 +32,7 @@ class Project_include_Node extends IncludeNode {
                 ->write(sprintf("$%s = null;\n", $template))
                 ->write("try {\n")
                 ->indent()
-                ->write(sprintf('$%s = ', $template))
-            ;
+                ->write(sprintf('$%s = ', $template));
 
             $this->addGetTemplate($compiler);
 
@@ -44,16 +46,16 @@ class Project_include_Node extends IncludeNode {
                 ->write("}\n")
                 ->write(sprintf("if ($%s) {\n", $template))
                 ->indent()
-                ->write(sprintf('yield from $%s->unwrap()->yield(', $template))
-            ;
+                ->write(sprintf('yield from $%s->unwrap()->yield(', $template));
 
             $this->addTemplateArguments($compiler);
+
             $compiler
                 ->raw(");\n")
                 ->outdent()
-                ->write("}\n")
-            ;
-        } else {
+                ->write("}\n");
+        }
+        else {
             $compiler->write('yield from ');
             $this->addGetTemplate($compiler);
             $compiler->raw('->unwrap()->yield(');
@@ -61,9 +63,10 @@ class Project_include_Node extends IncludeNode {
             $compiler->raw(");\n");
         }
 
-        //specific to uky_customizations
+        // Specific to uky_customizations.
         if ($name) {
-            $compiler->write("echo '<!-- END TWIG INCLUDE : " . $name . "\" -->';\n");
+            $compiler->write("yield '<!-- END TWIG INCLUDE : " . $name . "\" -->';\n");
         }
     }
+
 }
